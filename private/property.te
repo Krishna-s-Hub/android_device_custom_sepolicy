@@ -3,3 +3,6 @@ system_internal_prop(pif_prop)
 
 # persist.sys.pihooks.disable.gms_props
 system_public_prop(pih_disable_prop)
+
+# persist.sys.ssh.enabled, the SSH access switch
+system_internal_prop(sshd_prop)

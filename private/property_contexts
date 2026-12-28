@@ -13,3 +13,6 @@ persist.sys.pif.                       u:object_r:pif_prop:s0
 ro.appcompat_override.                 u:object_r:pif_prop:s0
 sys.pif.overrides                      u:object_r:pif_prop:s0 exact
 persist.sys.pihooks.disable.           u:object_r:pih_disable_prop:s0
+
+# SSH access switch
+persist.sys.ssh.enabled                u:object_r:sshd_prop:s0 exact bool

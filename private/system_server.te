@@ -6,3 +6,12 @@ get_prop(system_server, pih_disable_prop)
 
 # Let system server set vbmeta prop
 set_prop(system_server, bootloader_prop)
+
+# Turn the SSH server on and off
+set_prop(system_server, sshd_prop)
+
+# Save the keys that may log in over SSH. Settings asks system_server for this,
+# so that other system apps can't add keys.
+allow system_server sshd_data_file:dir search;
+allow system_server sshd_auth_data_file:dir rw_dir_perms;
+allow system_server sshd_auth_data_file:file create_file_perms;

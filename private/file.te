@@ -1,0 +1,5 @@
+# /data/ssh
+type sshd_data_file, file_type, data_file_type, core_data_file_type;
+
+# /data/ssh/keys
+type sshd_auth_data_file, file_type, data_file_type, core_data_file_type;

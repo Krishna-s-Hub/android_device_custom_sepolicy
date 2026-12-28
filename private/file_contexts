@@ -1,2 +1,8 @@
 /data/system_updates(/.*)?              u:object_r:ota_package_file:s0
 /system/bin/mount\.ntfs                 u:object_r:mount_ntfs_exec:s0
+
+# OpenSSH server
+/(product|system/product)/bin/sshd(-auth|-session)?    u:object_r:sshd_exec:s0
+/(product|system/product)/bin/start-ssh                u:object_r:sshd_exec:s0
+/data/ssh(/.*)?                         u:object_r:sshd_data_file:s0
+/data/ssh/keys(/.*)?                    u:object_r:sshd_auth_data_file:s0
