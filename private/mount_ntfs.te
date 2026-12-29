@@ -1,0 +1,50 @@
+# mount.ntfs parses untrusted filesystems from USB drives and SD cards, and keeps
+# running as their FUSE daemon.
+type mount_ntfs, domain, coredomain;
+type mount_ntfs_exec, system_file_type, exec_type, file_type;
+
+domain_auto_trans(vold, mount_ntfs_exec, mount_ntfs)
+
+# Allow stdin/out back to vold.
+allow mount_ntfs vold:fd use;
+allow mount_ntfs vold:fifo_file { read write getattr };
+
+# Access the filesystem on vold block devices.
+allow mount_ntfs block_device:dir search;
+allow mount_ntfs vold_device:blk_file rw_file_perms;
+allowxperm mount_ntfs vold_device:blk_file ioctl {
+  BLKBSZSET
+  BLKGETSIZE
+  BLKGETSIZE64
+  BLKROGET
+  BLKSSZGET
+};
+
+# Check for fuseblk support and for existing mounts.
+allow mount_ntfs proc_filesystems:file r_file_perms;
+allow mount_ntfs proc_mounts:file r_file_perms;
+
+# Mount on /mnt/media_rw and serve the filesystem.
+allow mount_ntfs self:global_capability_class_set sys_admin;
+allow mount_ntfs fuse_device:chr_file rw_file_perms;
+allow mount_ntfs fuseblk:filesystem { mount unmount };
+allow mount_ntfs mnt_media_rw_file:dir { getattr search };
+allow mount_ntfs mnt_media_rw_stub_file:dir { getattr mounton };
+
+# ntfs-3g clears its supplementary groups and resets its uid and gid.
+allow mount_ntfs self:global_capability_class_set { setgid setuid };
+
+# It resolves the source of every mount to find out if the device is in use.
+dontaudit mount_ntfs dev_type:blk_file getattr;
+
+###
+### neverallow rules
+###
+
+# mount.ntfs should never be run on block devices holding sensitive data.
+neverallow mount_ntfs { dev_type -vold_device }:blk_file no_rw_file_perms;
+
+# Only allow entry from vold, and only through the mount.ntfs binary.
+neverallow { domain -vold } mount_ntfs:process transition;
+neverallow * mount_ntfs:process dyntransition;
+neverallow mount_ntfs { file_type fs_type -mount_ntfs_exec }:file entrypoint;
